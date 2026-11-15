@@ -4,15 +4,19 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  SafeAreaView,
+  StatusBar,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
+  ScrollView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../src/context/AuthContext';
 import { apiFetch } from '../src/services/api';
+import { Lock, Mail, ArrowLeft, ArrowRight } from 'lucide-react-native';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -29,7 +33,6 @@ export default function LoginScreen() {
 
     setSubmitting(true);
     try {
-      // Call White Caves Server authentication endpoint
       const response = await apiFetch<{ token: string; user: any }>('/auth/login', {
         method: 'POST',
         body: JSON.stringify({ email: email.trim(), password }),
@@ -37,154 +40,216 @@ export default function LoginScreen() {
 
       if (response && response.token) {
         await login(response.token, response.user || { id: 'temp', email: email.trim() });
-        Alert.alert('Success', 'Welcome to White Caves Mobile Portal.');
+        Alert.alert('Welcome Back', 'Signed in successfully.');
         router.replace('/');
       } else {
         throw new Error('Authentication succeeded but token was missing.');
       }
     } catch (err: any) {
-      Alert.alert('Sign In Failed', err.message || 'Unable to authenticate with server.');
+      Alert.alert('Sign In Failed', err.message || 'Invalid credentials or server unavailable.');
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={styles.container}
-    >
-      <View style={styles.card}>
-        <Text style={styles.badge}>AEGIS V5.0 SECURE PORTAL</Text>
-        <Text style={styles.title}>White Caves Mobile</Text>
-        <Text style={styles.subtitle}>Enter staff credentials to access CRM</Text>
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" />
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.keyboardView}
+      >
+        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+          {/* Header navigation */}
+          <TouchableOpacity
+            style={styles.backBtn}
+            onPress={() => router.back()}
+            activeOpacity={0.7}
+          >
+            <ArrowLeft size={20} color="#94A3B8" />
+            <Text style={styles.backBtnText}>Back</Text>
+          </TouchableOpacity>
 
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>Email Address</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="agent@whitecaves.ae"
-            placeholderTextColor="#64748B"
-            autoCapitalize="none"
-            keyboardType="email-address"
-            value={email}
-            onChangeText={setEmail}
-          />
-        </View>
+          {/* Title Area */}
+          <View style={styles.titleArea}>
+            <Text style={styles.title}>Sign In</Text>
+            <Text style={styles.subtitle}>Enter your White Caves credentials to continue</Text>
+          </View>
 
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>Password</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="••••••••••••"
-            placeholderTextColor="#64748B"
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-          />
-        </View>
+          {/* Form */}
+          <View style={styles.form}>
+            {/* Email Field */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Email Address</Text>
+              <View style={styles.inputWrapper}>
+                <Mail size={18} color="#64748B" style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="name@whitecaves.ae"
+                  placeholderTextColor="#64748B"
+                  value={email}
+                  onChangeText={setEmail}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  keyboardType="email-address"
+                />
+              </View>
+            </View>
 
-        <TouchableOpacity
-          style={[styles.button, submitting && styles.buttonDisabled]}
-          onPress={handleLogin}
-          disabled={submitting}
-        >
-          {submitting ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={styles.buttonText}>Authenticate</Text>
-          )}
-        </TouchableOpacity>
+            {/* Password Field */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Password</Text>
+              <View style={styles.inputWrapper}>
+                <Lock size={18} color="#64748B" style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="••••••••"
+                  placeholderTextColor="#64748B"
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry
+                  autoCapitalize="none"
+                />
+              </View>
+            </View>
 
-        <TouchableOpacity
-          style={styles.cancelBtn}
-          onPress={() => router.replace('/')}
-        >
-          <Text style={styles.cancelText}>Back to Dashboard</Text>
-        </TouchableOpacity>
-      </View>
-    </KeyboardAvoidingView>
+            {/* Submit Button */}
+            <TouchableOpacity
+              style={[styles.submitBtn, submitting && styles.btnDisabled]}
+              onPress={handleLogin}
+              disabled={submitting}
+              activeOpacity={0.85}
+            >
+              {submitting ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <>
+                  <Text style={styles.submitBtnText}>Sign In</Text>
+                  <ArrowRight size={18} color="#FFFFFF" />
+                </>
+              )}
+            </TouchableOpacity>
+
+            {/* Switch to Sign Up */}
+            <View style={styles.switchRow}>
+              <Text style={styles.switchText}>Don't have an account?</Text>
+              <TouchableOpacity onPress={() => router.push('/signup')}>
+                <Text style={styles.switchLink}>Sign Up</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0A0F1D',
-    justifyContent: 'center',
+    backgroundColor: '#0F172A',
+  },
+  keyboardView: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: 24,
+    paddingTop: 16,
+    paddingBottom: 32,
+  },
+  backBtn: {
+    flexDirection: 'row',
     alignItems: 'center',
-    padding: 20,
+    gap: 6,
+    paddingVertical: 8,
+    alignSelf: 'flex-start',
   },
-  card: {
-    width: '100%',
-    maxWidth: 400,
-    backgroundColor: '#111827',
-    borderRadius: 16,
-    padding: 24,
-    borderWidth: 1,
-    borderColor: '#1E293B',
-  },
-  badge: {
-    color: '#EF4444',
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1.5,
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  title: {
-    color: '#F8FAFC',
-    fontSize: 24,
-    fontWeight: '700',
-    textAlign: 'center',
-    marginBottom: 6,
-  },
-  subtitle: {
+  backBtnText: {
     color: '#94A3B8',
     fontSize: 14,
-    textAlign: 'center',
-    marginBottom: 24,
+    fontWeight: '500',
   },
-  formGroup: {
-    marginBottom: 16,
+  titleArea: {
+    marginTop: 24,
+    marginBottom: 32,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: 0.5,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: '#94A3B8',
+    marginTop: 6,
+  },
+  form: {
+    gap: 20,
+  },
+  inputGroup: {
+    gap: 8,
   },
   label: {
-    color: '#CBD5E1',
     fontSize: 13,
+    color: '#E2E8F0',
     fontWeight: '600',
-    marginBottom: 6,
+  },
+  inputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1E293B',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+    paddingHorizontal: 14,
+    height: 52,
+  },
+  inputIcon: {
+    marginRight: 10,
   },
   input: {
-    backgroundColor: '#0F172A',
-    borderColor: '#334155',
-    borderWidth: 1,
-    borderRadius: 8,
+    flex: 1,
     color: '#FFFFFF',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
     fontSize: 15,
   },
-  button: {
+  submitBtn: {
     backgroundColor: '#EF4444',
-    borderRadius: 8,
-    paddingVertical: 14,
+    height: 52,
+    borderRadius: 12,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
     marginTop: 10,
+    shadowColor: '#EF4444',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
   },
-  buttonDisabled: {
+  btnDisabled: {
     opacity: 0.6,
   },
-  buttonText: {
+  submitBtnText: {
     color: '#FFFFFF',
-    fontWeight: '700',
     fontSize: 16,
+    fontWeight: '700',
   },
-  cancelBtn: {
-    marginTop: 16,
+  switchRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
     alignItems: 'center',
+    gap: 6,
+    marginTop: 16,
   },
-  cancelText: {
-    color: '#64748B',
+  switchText: {
+    color: '#94A3B8',
     fontSize: 14,
+  },
+  switchLink: {
+    color: '#EF4444',
+    fontSize: 14,
+    fontWeight: '700',
   },
 });
