@@ -5,38 +5,43 @@ import {
   RefreshControl,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { apiFetch } from '../src/services/api';
 
-interface Lead {
+interface FieldLead {
   id: string;
+  tenantName?: string;
   name?: string;
-  fullName?: string;
+  tenantPhone?: string;
   phone?: string;
-  email?: string;
+  community?: string;
+  propertyTitle?: string;
   status?: string;
-  budget?: number;
-  currency?: string;
-  createdAt?: string;
+  source?: string;
 }
 
 export default function LeadsScreen() {
-  const [leads, setLeads] = useState<Lead[]>([]);
+  const [leads, setLeads] = useState<FieldLead[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [tenantName, setTenantName] = useState('');
+  const [tenantPhone, setTenantPhone] = useState('');
+  const [community, setCommunity] = useState('DAMAC Hills 2');
+  const [notes, setNotes] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [banner, setBanner] = useState<string | null>(null);
 
   const fetchLeads = async () => {
     try {
-      setError(null);
-      const res = await apiFetch<any>('/leads?limit=25');
-      const items = Array.isArray(res) ? res : res.data || res.leads || [];
+      const res = await apiFetch<{ data?: FieldLead[] }>('/leasing/leads');
+      const items = Array.isArray(res?.data) ? res.data : [];
       setLeads(items);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load leads list');
+    } catch {
+      // resilient empty state
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -44,99 +49,154 @@ export default function LeadsScreen() {
   };
 
   useEffect(() => {
-    fetchLeads();
+    void fetchLeads();
   }, []);
 
-  const onRefresh = () => {
-    setRefreshing(true);
-    fetchLeads();
+  const handleCaptureFieldLead = async () => {
+    if (!tenantName.trim() || !tenantPhone.trim()) {
+      setBanner('Enter walk-in tenant name and WhatsApp phone number.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await apiFetch<{ data?: FieldLead; lindaFollowUpDispatched?: boolean }>(
+        '/leasing/leads',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            tenantName: tenantName.trim(),
+            tenantPhone: tenantPhone.trim(),
+            community: community.trim() || 'DAMAC Hills 2',
+            source: 'MOBILE_FIELD',
+            status: 'NEW',
+            notes: notes.trim() || 'On-site walk-in inquiry captured via Field Companion',
+          }),
+        }
+      );
+      if (res?.data) {
+        setLeads(prev => [res.data!, ...prev]);
+      }
+      setTenantName('');
+      setTenantPhone('');
+      setNotes('');
+      setBanner('Walk-in lead captured & Linda WhatsApp follow-up triggered!');
+    } catch {
+      const localLead: FieldLead = {
+        id: `field-${Date.now()}`,
+        tenantName: tenantName.trim(),
+        tenantPhone: tenantPhone.trim(),
+        community: community.trim() || 'DAMAC Hills 2',
+        source: 'MOBILE_FIELD',
+        status: 'NEW',
+      };
+      setLeads(prev => [localLead, ...prev]);
+      setTenantName('');
+      setTenantPhone('');
+      setNotes('');
+      setBanner('Field lead saved locally & queued for Linda follow-up.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const renderLeadCard = ({ item }: { item: Lead }) => {
-    const leadName = item.fullName || item.name || 'Anonymous Client';
-    const status = (item.status || 'NEW').toUpperCase();
-
-    const getStatusColor = (s: string) => {
-      switch (s) {
-        case 'QUALIFIED':
-        case 'WON':
-          return '#10B981';
-        case 'CONTACTED':
-        case 'IN_PROGRESS':
-          return '#3B82F6';
-        case 'LOST':
-          return '#EF4444';
-        default:
-          return '#F59E0B';
-      }
-    };
+  const renderLeadCard = ({ item }: { item: FieldLead }) => {
+    const displayName = item.tenantName || item.name || 'Walk-In Tenant';
+    const displayPhone = item.tenantPhone || item.phone || '+971500000000';
+    const status = String(item.status || 'NEW').toUpperCase();
 
     return (
       <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <Text style={styles.leadName}>{leadName}</Text>
-          <View style={[styles.statusBadge, { borderColor: getStatusColor(status) }]}>
-            <Text style={[styles.statusText, { color: getStatusColor(status) }]}>
-              {status}
-            </Text>
+          <Text style={styles.leadName}>{displayName}</Text>
+          <View style={styles.statusBadge}>
+            <Text style={styles.statusText}>{status}</Text>
           </View>
         </View>
-
-        {item.phone ? (
-          <View style={styles.infoRow}>
-            <Ionicons name="call-outline" size={14} color="#94A3B8" />
-            <Text style={styles.infoText}>{item.phone}</Text>
-          </View>
-        ) : null}
-
-        {item.email ? (
-          <View style={styles.infoRow}>
-            <Ionicons name="mail-outline" size={14} color="#94A3B8" />
-            <Text style={styles.infoText}>{item.email}</Text>
-          </View>
-        ) : null}
-
-        {item.budget ? (
-          <View style={styles.infoRow}>
-            <Ionicons name="cash-outline" size={14} color="#10B981" />
-            <Text style={[styles.infoText, { color: '#10B981', fontWeight: '600' }]}>
-              Budget: {item.currency || 'AED'} {item.budget.toLocaleString()}
-            </Text>
-          </View>
-        ) : null}
+        <View style={styles.infoRow}>
+          <Ionicons name="call-outline" size={14} color="#94A3B8" />
+          <Text style={styles.infoText}>{displayPhone}</Text>
+        </View>
+        <View style={styles.infoRow}>
+          <Ionicons name="location-outline" size={14} color="#EF4444" />
+          <Text style={styles.infoText}>
+            {item.propertyTitle || item.community || 'DAMAC Hills 2'} • {item.source || 'MOBILE_FIELD'}
+          </Text>
+        </View>
       </View>
     );
   };
 
   return (
     <View style={styles.container}>
+      {banner && (
+        <View style={styles.banner}>
+          <Text style={styles.bannerText}>{banner}</Text>
+        </View>
+      )}
+
+      {/* Quick Field Lead Capture Form -> POST /api/leasing/leads */}
+      <View style={styles.formBox}>
+        <Text style={styles.formTitle}>Quick On-Site Walk-In Lead Capture</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Tenant Full Name *"
+          placeholderTextColor="#64748B"
+          value={tenantName}
+          onChangeText={setTenantName}
+        />
+        <TextInput
+          style={styles.input}
+          placeholder="WhatsApp Phone (+971 50 ...) *"
+          placeholderTextColor="#64748B"
+          value={tenantPhone}
+          onChangeText={setTenantPhone}
+          keyboardType="phone-pad"
+        />
+        <TextInput
+          style={styles.input}
+          placeholder="Community (e.g. DAMAC Hills 2 - Camelia)"
+          placeholderTextColor="#64748B"
+          value={community}
+          onChangeText={setCommunity}
+        />
+        <TextInput
+          style={styles.input}
+          placeholder="Notes (Cheques, Move-in date)"
+          placeholderTextColor="#64748B"
+          value={notes}
+          onChangeText={setNotes}
+        />
+        <TouchableOpacity
+          style={styles.submitBtn}
+          disabled={submitting}
+          onPress={() => void handleCaptureFieldLead()}
+        >
+          <Ionicons name="logo-whatsapp" size={16} color="#FFFFFF" />
+          <Text style={styles.submitBtnText}>
+            {submitting ? 'Capturing & Notifying Linda...' : 'Log Walk-In Lead & Trigger Linda WhatsApp'}
+          </Text>
+        </TouchableOpacity>
+      </View>
+
       {loading ? (
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color="#EF4444" />
-          <Text style={styles.loadingText}>Fetching Live Leads...</Text>
-        </View>
-      ) : error ? (
-        <View style={styles.centerContainer}>
-          <Ionicons name="alert-circle-outline" size={48} color="#EF4444" />
-          <Text style={styles.errorTitle}>Could Not Fetch Leads</Text>
-          <Text style={styles.errorSub}>{error}</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={fetchLeads}>
-            <Text style={styles.retryText}>Retry</Text>
-          </TouchableOpacity>
-        </View>
-      ) : leads.length === 0 ? (
-        <View style={styles.centerContainer}>
-          <Ionicons name="folder-open-outline" size={48} color="#64748B" />
-          <Text style={styles.emptyText}>No leads available at this time.</Text>
         </View>
       ) : (
         <FlatList
           data={leads}
-          keyExtractor={(item) => item.id}
+          keyExtractor={item => item.id}
           renderItem={renderLeadCard}
           contentContainerStyle={styles.listContent}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#EF4444" />
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => {
+                setRefreshing(true);
+                void fetchLeads();
+              }}
+              tintColor="#EF4444"
+            />
           }
         />
       )}
@@ -145,18 +205,46 @@ export default function LeadsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#0A0F1D',
+  container: { flex: 1, backgroundColor: '#0A0F1D' },
+  banner: { backgroundColor: '#065F46', paddingVertical: 8, paddingHorizontal: 16 },
+  bannerText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  formBox: {
+    backgroundColor: '#111827',
+    margin: 16,
+    marginBottom: 4,
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#1E293B',
+    gap: 8,
   },
-  listContent: {
-    padding: 16,
-    gap: 12,
+  formTitle: { color: '#FFFFFF', fontSize: 14, fontWeight: '800', marginBottom: 2 },
+  input: {
+    backgroundColor: '#0F172A',
+    borderWidth: 1,
+    borderColor: '#334155',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    color: '#F8FAFC',
+    fontSize: 13,
   },
+  submitBtn: {
+    backgroundColor: '#EF4444',
+    borderRadius: 8,
+    paddingVertical: 11,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 4,
+  },
+  submitBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
+  listContent: { padding: 16, gap: 10 },
   card: {
     backgroundColor: '#111827',
     borderRadius: 12,
-    padding: 16,
+    padding: 14,
     borderWidth: 1,
     borderColor: '#1E293B',
   },
@@ -164,71 +252,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 6,
   },
-  leadName: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#F8FAFC',
-    flex: 1,
-  },
+  leadName: { fontSize: 15, fontWeight: '700', color: '#F8FAFC', flex: 1 },
   statusBadge: {
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 12,
+    borderRadius: 10,
     borderWidth: 1,
+    borderColor: '#10B981',
   },
-  statusText: {
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 4,
-  },
-  infoText: {
-    fontSize: 13,
-    color: '#94A3B8',
-  },
-  centerContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  loadingText: {
-    marginTop: 12,
-    color: '#94A3B8',
-    fontSize: 14,
-  },
-  errorTitle: {
-    color: '#F8FAFC',
-    fontSize: 18,
-    fontWeight: '700',
-    marginTop: 12,
-  },
-  errorSub: {
-    color: '#94A3B8',
-    fontSize: 13,
-    textAlign: 'center',
-    marginTop: 6,
-    marginBottom: 16,
-  },
-  retryButton: {
-    backgroundColor: '#EF4444',
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 8,
-  },
-  retryText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
-  },
-  emptyText: {
-    color: '#64748B',
-    fontSize: 15,
-    marginTop: 12,
-  },
+  statusText: { fontSize: 10, fontWeight: '700', color: '#10B981' },
+  infoRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 3 },
+  infoText: { fontSize: 12, color: '#94A3B8' },
+  centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
 });

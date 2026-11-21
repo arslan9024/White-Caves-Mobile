@@ -18,8 +18,9 @@ export default function RootLayout() {
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ title: 'Staff Sign In', headerBackVisible: false }} />
-        <Stack.Screen name="leads" options={{ title: 'Leads & Inquiries' }} />
-        <Stack.Screen name="properties" options={{ title: 'Dubai Luxury Inventory' }} />
+        <Stack.Screen name="viewings" options={{ title: "Today's Field Viewings" }} />
+        <Stack.Screen name="leads" options={{ title: 'Quick Field Lead Capture & Pipeline' }} />
+        <Stack.Screen name="properties" options={{ title: 'Sanitized Rental Inventory' }} />
       </Stack>
     </AuthProvider>
   );

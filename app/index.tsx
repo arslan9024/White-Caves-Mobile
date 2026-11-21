@@ -52,47 +52,33 @@ export default function WelcomeScreen() {
 
         {/* Action Buttons */}
         <View style={styles.actionContainer}>
-          {user ? (
-            <>
-              <TouchableOpacity
-                style={styles.primaryBtn}
-                onPress={() => router.push('/properties')}
-                activeOpacity={0.85}
-              >
-                <Building2 size={20} color="#FFFFFF" style={styles.btnIcon} />
-                <Text style={styles.primaryBtnText}>Explore Properties</Text>
-                <ArrowRight size={18} color="#FFFFFF" />
-              </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.primaryBtn}
+            onPress={() => router.push('/viewings' as any)}
+            activeOpacity={0.85}
+          >
+            <Building2 size={20} color="#FFFFFF" style={styles.btnIcon} />
+            <Text style={styles.primaryBtnText}>Today&apos;s Field Viewings</Text>
+            <ArrowRight size={18} color="#FFFFFF" />
+          </TouchableOpacity>
 
-              <TouchableOpacity
-                style={styles.secondaryBtn}
-                onPress={() => router.push('/leads')}
-                activeOpacity={0.85}
-              >
-                <Shield size={18} color="#EF4444" style={styles.btnIcon} />
-                <Text style={styles.secondaryBtnText}>View My Leads</Text>
-              </TouchableOpacity>
-            </>
-          ) : (
-            <>
-              <TouchableOpacity
-                style={styles.primaryBtn}
-                onPress={() => router.push('/login')}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.primaryBtnText}>Sign In</Text>
-                <ArrowRight size={18} color="#FFFFFF" />
-              </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.secondaryBtn}
+            onPress={() => router.push('/leads')}
+            activeOpacity={0.85}
+          >
+            <Shield size={18} color="#EF4444" style={styles.btnIcon} />
+            <Text style={styles.secondaryBtnText}>Quick Field Lead Capture</Text>
+          </TouchableOpacity>
 
-              <TouchableOpacity
-                style={styles.secondaryBtn}
-                onPress={() => router.push('/signup')}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.secondaryBtnText}>Create Account</Text>
-              </TouchableOpacity>
-            </>
-          )}
+          <TouchableOpacity
+            style={styles.secondaryBtn}
+            onPress={() => router.push('/properties')}
+            activeOpacity={0.85}
+          >
+            <Building2 size={18} color="#10B981" style={styles.btnIcon} />
+            <Text style={styles.secondaryBtnText}>Sanitized Rental Catalog</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Footer statutory notice */}

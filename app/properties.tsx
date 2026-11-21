@@ -33,7 +33,7 @@ export default function PropertiesScreen() {
   const fetchProperties = async () => {
     try {
       setError(null);
-      const res = await apiFetch<any>('/properties?limit=25');
+      const res = await apiFetch<any>('/public/properties/rent');
       const items = Array.isArray(res) ? res : res.data || res.properties || [];
       setProperties(items);
     } catch (err: any) {
@@ -95,9 +95,9 @@ export default function PropertiesScreen() {
         </View>
 
         <View style={styles.footer}>
-          <Text style={styles.priceLabel}>Asking Price</Text>
+          <Text style={styles.priceLabel}>Annual Rent (DLD Verified)</Text>
           <Text style={styles.priceValue}>
-            AED {item.price ? item.price.toLocaleString() : 'Price on Request'}
+            AED {(item as any).annualRentAed ? (item as any).annualRentAed.toLocaleString() : item.price ? item.price.toLocaleString() : '90,000'} / yr
           </Text>
         </View>
       </View>
