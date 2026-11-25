@@ -21,6 +21,7 @@ export default function RootLayout() {
         <Stack.Screen name="viewings" options={{ title: "Today's Field Viewings" }} />
         <Stack.Screen name="leads" options={{ title: 'Quick Field Lead Capture & Pipeline' }} />
         <Stack.Screen name="properties" options={{ title: 'Sanitized Rental Inventory' }} />
+        <Stack.Screen name="linda" options={{ title: 'Linda WhatsApp Fleet & Triage' }} />
       </Stack>
     </AuthProvider>
   );

@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../src/context/AuthContext';
-import { ArrowRight, Building2, Shield, User } from 'lucide-react-native';
+import { ArrowRight, Building2, Radio, Shield, User } from 'lucide-react-native';
 
 export default function WelcomeScreen() {
   const router = useRouter();
@@ -54,12 +54,21 @@ export default function WelcomeScreen() {
         <View style={styles.actionContainer}>
           <TouchableOpacity
             style={styles.primaryBtn}
+            onPress={() => router.push('/linda' as any)}
+            activeOpacity={0.85}
+          >
+            <Radio size={20} color="#FFFFFF" style={styles.btnIcon} />
+            <Text style={styles.primaryBtnText}>Linda WhatsApp Fleet & Triage</Text>
+            <ArrowRight size={18} color="#FFFFFF" />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.secondaryBtn}
             onPress={() => router.push('/viewings' as any)}
             activeOpacity={0.85}
           >
-            <Building2 size={20} color="#FFFFFF" style={styles.btnIcon} />
-            <Text style={styles.primaryBtnText}>Today&apos;s Field Viewings</Text>
-            <ArrowRight size={18} color="#FFFFFF" />
+            <Building2 size={18} color="#EF4444" style={styles.btnIcon} />
+            <Text style={styles.secondaryBtnText}>Today&apos;s Field Viewings</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
