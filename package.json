@@ -10,7 +10,10 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "check:limits": "node ../Aegis-Sterling/engines/orchestrator/check-12-way-and-file-limits.ts --target .",
+    "check:limits": "node scripts/check-limits.ts",
+    "verify:contracts": "node scripts/verify-contracts.ts",
+    "aegis:compliance": "node scripts/aegis-compliance.ts",
+    "test": "vitest run --coverage",
     "build": "expo export --platform web",
     "lint": "eslint ."
   },
@@ -40,7 +43,10 @@
   "devDependencies": {
     "@babel/core": "^7.25.0",
     "@types/react": "~19.3.0",
-    "typescript": "^5.3.3"
+    "@vitest/coverage-v8": "^5.1.2",
+    "typescript": "^5.3.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   },
   "private": true
 }

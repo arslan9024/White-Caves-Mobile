@@ -1,65 +1,35 @@
-# White Caves — Mobile Application (iOS & Android) 📱
+# White Caves Real Estate LLC — Mobile App (AEGIS V6.0)
 
-Cross-platform mobile application for **White Caves Real Estate LLC**, built with **React Native** and **Expo**.
+[![CI](https://github.com/arslan9024/White-Caves-Mobile/actions/workflows/ci.yml/badge.svg)](https://github.com/arslan9024/White-Caves-Mobile/actions/workflows/ci.yml)
+![RERA ORN](https://img.shields.io/badge/RERA%20ORN-44483-E31E24?style=flat-square)
+![DET License](https://img.shields.io/badge/DET%20License-1388443-0F172A?style=flat-square)
+![AEGIS](https://img.shields.io/badge/AEGIS-V6.0%20Sovereign-10B981?style=flat-square)
+![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square)
 
----
-
-## 🏛️ Architecture Overview
-
-- **Core Framework**: React Native (`0.76.x`)
-- **App Platform**: Expo SDK 52 (Managed Workflow)
-- **Routing**: Expo Router v4 (File-based navigation)
-- **Styling**: React Native StyleSheet with White Caves Luxury Theme
-- **Icons**: `lucide-react-native`
-- **Backend Bridge**: Directly consumes `White-Caves-Server` via Cloudflare Tunnel or production API
+Enterprise **Expo + React Native + TypeScript** mobile application for **White Caves Real Estate LLC** brokers and clients, governed by **AEGIS V6.0 (`AEG-001` – `AEG-046`)** and connected to **`White-Caves-Server` (`:5000`)**.
 
 ---
 
-## 📂 Project Structure
+## Architecture Overview
 
-```text
-White-Caves-Mobile/
-├── app/                  # File-based navigation screens (Expo Router)
-│   ├── _layout.tsx       # Root layout & navigation container
-│   └── index.tsx         # Executive mobile launchpad screen
-├── assets/               # App icons, splash screens, logos
-├── app.json              # Expo application configuration
-├── tsconfig.json         # TypeScript configuration
-├── package.json          # Dependencies & scripts
-└── .env.example          # Environment variables template
-```
+| Layer | Path | Governance / Pattern |
+| :--- | :--- | :--- |
+| **Routing & Screens** | `app/` | Expo Router file-based routing (`(tabs)`, `properties/[id]`, `linda`, `login`) |
+| **Context Triad** | `src/contexts/` | `AEG-041`: Strictly `ThemeContext`, `LanguageContext` (EN/AR RTL), `CurrencyContext` (AED/USD/EUR/GBP) |
+| **OOP Services** | `src/services/` | `AEG-046`: `authSession.service.ts` (23-role RBAC + SecureStore), `api.ts`, `biometricAuth.service.ts` |
+| **Pure FP Utilities** | `src/utils/` | `AEG-046` & `AEG-043-P`: `realEstateMath.fp.ts`, `privacyMask.fp.ts`, `snaggingReport.fp.ts` |
+| **Shared Contracts** | `shared/contracts/` | Synced `openapi.json`, `akoyaPmsCodec.fp.ts`, `ports.manifest.json` from `White-Caves-Server` |
+| **Governance Scripts** | `scripts/` | `check-limits.ts` (`< 350` lines), `verify-contracts.ts`, `aegis-compliance.ts` |
 
 ---
 
-## 🚀 Quick Start
+## Quick Commands
 
-### 1. Install Dependencies
 ```bash
-npm install
+npm ci                    # Install dependencies
+npm run typecheck         # Strict TypeScript check (tsc --noEmit)
+npm run check:limits      # AEG-042: Enforce < 350 lines per non-test source file
+npm run lint              # ESLint strict TypeScript + React Native
+npm test                  # Vitest unit & contract parity suite (with V8 coverage)
+npm run aegis:compliance  # Verify AEG-001..AEG-046, Context Triad, and secret safety
 ```
-
-### 2. Configure Environment
-Copy `.env.example` to `.env`:
-```bash
-cp .env.example .env
-```
-Set your backend API URL (e.g., your Cloudflare Tunnel address):
-```env
-EXPO_PUBLIC_API_URL=https://api.whitecaves.ae
-```
-
-### 3. Start Development Server
-```bash
-npm run start
-```
-
-### 4. Run on Your Device
-- **Physical Phone**: Install the free **Expo Go** app from the App Store (iOS) or Google Play Store (Android), and scan the QR code displayed in your terminal.
-- **Android Emulator**: Press `a` in the terminal.
-- **iOS Simulator** (Mac only): Press `i` in the terminal.
-- **Web Preview**: Press `w` in the terminal.
-
----
-
-## 🔒 Security
-- All sensitive API keys and secrets are excluded from Git tracking via `.gitignore`.
