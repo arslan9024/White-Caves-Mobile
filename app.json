@@ -9,14 +9,17 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "ae.whitecaves.mobile"
+      "bundleIdentifier": "com.whitecaves.mobile",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Authenticate securely to access White Caves Real Estate."
+      }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0F172A"
       },
-      "package": "ae.whitecaves.mobile"
+      "package": "com.whitecaves.mobile"
     },
     "web": {
       "bundler": "metro",
