@@ -1,0 +1,7 @@
+appId: com.whitecaves.mobile
+---
+- launchApp
+- tapOn: "Calculator"
+- assertVisible: "PDC Cheque & ROI Calculator"
+- tapOn: "4 Chq"
+- assertVisible: "PDC Installment Schedule"

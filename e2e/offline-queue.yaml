@@ -1,0 +1,7 @@
+appId: com.whitecaves.mobile
+---
+- launchApp
+- tapOn: "Field"
+- assertVisible: "Offline Broker Field Companion"
+- tapOn: "Log Offline Viewing"
+- tapOn: "Sync Queued Mutations"

@@ -1,0 +1,6 @@
+appId: com.whitecaves.mobile
+---
+- launchApp
+- assertVisible: "DAMAC Hills 2 / Akoya Explorer"
+- tapOn: "Vardon"
+- assertVisible: "[REDACTED_AEG_043_P]"

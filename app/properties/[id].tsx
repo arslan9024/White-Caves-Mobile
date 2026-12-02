@@ -43,7 +43,7 @@ export default function PropertyDetailScreen(): React.JSX.Element {
         body: JSON.stringify({ propertyId: id, channel: 'whatsapp-linda' }),
       });
     } finally {
-      const url = `https://wa.me/971500000000?text=${encodeURIComponent(
+      const url = `https://wa.me/971505110636?text=${encodeURIComponent(
         `Hi Linda, I am interested in property ${id ?? ''}`,
       )}`;
       await Linking.openURL(url);
