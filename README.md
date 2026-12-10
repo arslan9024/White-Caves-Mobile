@@ -1,35 +1,57 @@
-# White Caves Real Estate LLC — Mobile App (AEGIS V6.0)
+# White Caves Real Estate LLC — Mobile App (`White-Caves-Mobile`) [AEGIS V6.0]
 
-[![CI](https://github.com/arslan9024/White-Caves-Mobile/actions/workflows/ci.yml/badge.svg)](https://github.com/arslan9024/White-Caves-Mobile/actions/workflows/ci.yml)
-![RERA ORN](https://img.shields.io/badge/RERA%20ORN-44483-E31E24?style=flat-square)
-![DET License](https://img.shields.io/badge/DET%20License-1388443-0F172A?style=flat-square)
-![AEGIS](https://img.shields.io/badge/AEGIS-V6.0%20Sovereign-10B981?style=flat-square)
-![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square)
-
-Enterprise **Expo + React Native + TypeScript** mobile application for **White Caves Real Estate LLC** brokers and clients, governed by **AEGIS V6.0 (`AEG-001` – `AEG-046`)** and connected to **`White-Caves-Server` (`:5000`)**.
+> **Field Agent & Client Super-App** for **White Caves Real Estate LLC** (Dubai, UAE — DET License `1388443` · RERA ORN `44483`).  
+> Synchronized with **White-Caves-Server (`:5000`)** and governed by **Aegis-Sterling (AEGIS V6.0)**.
 
 ---
 
-## Architecture Overview
+## 📱 Core Mobile Capabilities
 
-| Layer | Path | Governance / Pattern |
+| Module | Target Users | Features & Backend Contract (`:5000`) |
 | :--- | :--- | :--- |
-| **Routing & Screens** | `app/` | Expo Router file-based routing (`(tabs)`, `properties/[id]`, `linda`, `login`) |
-| **Context Triad** | `src/contexts/` | `AEG-041`: Strictly `ThemeContext`, `LanguageContext` (EN/AR RTL), `CurrencyContext` (AED/USD/EUR/GBP) |
-| **OOP Services** | `src/services/` | `AEG-046`: `authSession.service.ts` (23-role RBAC + SecureStore), `api.ts`, `biometricAuth.service.ts` |
-| **Pure FP Utilities** | `src/utils/` | `AEG-046` & `AEG-043-P`: `realEstateMath.fp.ts`, `privacyMask.fp.ts`, `snaggingReport.fp.ts` |
-| **Shared Contracts** | `shared/contracts/` | Synced `openapi.json`, `akoyaPmsCodec.fp.ts`, `ports.manifest.json` from `White-Caves-Server` |
-| **Governance Scripts** | `scripts/` | `check-limits.ts` (`< 350` lines), `verify-contracts.ts`, `aegis-compliance.ts` |
+| **Field Viewing & Key Handover** | Leasing & Sales Agents | Offline-first DAMAC Hills 2 / Akoya property checklists, GPS check-in, photo capture, and instant viewing status sync (`POST /api/viewings`). |
+| **Lead & WhatsApp Linda Inbox** | Agents & Supervisors | Real-time push alerts for incoming WhatsApp/portal leads (`POST /api/leads`), quick-reply templates, and AI Linda handoff triggers. |
+| **PDC Cheque & RERA Calculator** | Agents & Clients | Client-side 1–12 cheque split calculator, RERA Decree 43 renewal estimator, and 5% FTA VAT fee preview (`realEstateMath.fp.ts`). |
+| **Public Property Discovery** | Tenants, Buyers, Landlords | Faceted search across Dubai communities with 1-click "Book Viewing" and "WhatsApp Linda" CTAs. |
+| **AIAMS Executive Pulse** | Managing Director & 12 Directors | Live 1–12–108 Bhakti Protocol KPIs, agent task telemetry, and critical approval notifications. |
 
 ---
 
-## Quick Commands
+## 🏗️ Planned Tech Stack & Architecture
 
-```bash
-npm ci                    # Install dependencies
-npm run typecheck         # Strict TypeScript check (tsc --noEmit)
-npm run check:limits      # AEG-042: Enforce < 350 lines per non-test source file
-npm run lint              # ESLint strict TypeScript + React Native
-npm test                  # Vitest unit & contract parity suite (with V8 coverage)
-npm run aegis:compliance  # Verify AEG-001..AEG-046, Context Triad, and secret safety
-```
+- **Framework:** React Native + Expo SDK (Pure TypeScript `.ts` / `.tsx`)
+- **State & Offline Sync:** TanStack Query + Zustand + Local SQLite queue for zero-signal villa viewings in DAMAC Hills 2
+- **Realtime:** Socket.io client connected to `White-Caves-Server` (`:5000`)
+- **Design System:** White Caves Red (`#E31E24`), Crisp White (`#FFFFFF`), Deep Slate (`#0F172A`), EN/AR RTL layout support
+
+---
+
+## 🛡️ Sovereign Governance (AEGIS V6.0)
+
+| Rule | Standard |
+| :--- | :--- |
+| **Single-Purpose Ceiling (`AEG-042`)** | Every source file strictly `< 350` lines |
+| **Hybrid OOP/FP (`AEG-046`)** | OOP services (`*.service.ts`) for offline sync/sockets; pure FP (`*.fp.ts`) for RERA/PDC math and data codecs |
+| **Public Privacy Law (`AEG-043-P`)** | Zero exposure of `doorNumber`, `plotNumber`, `sdNumber`, `municipalityNo`, `dewaPremiseNo`, or landlord personal contacts on unauthenticated/client screens |
+| **Secret Protection (`AEG-044`)** | Zero hardcoded keys; runtime environment loaded via secure config |
+| **Contract Source** | `shared/contracts/openapi.json` & `ports.manifest.json` synced via `Aegis-Sterling/src/sync/runSync.ts` |
+
+---
+
+## 🔗 Ecosystem Port & Repository Map
+
+| Repository | Canonical Port | Role |
+| :--- | :--- | :--- |
+| `White-Caves-Server` | `:5000` | Node 22 / Express / Prisma / MongoDB API & WhatsApp Workers |
+| `White-Caves-Frontend` | `:5173` | Internal CRM & AIAMS 1–12–108 Command Center |
+| `White-Caves-Web` | `:3001` | Next.js 16 SSR Public Portal (`whitecaves.com`) |
+| `White-Caves-Mobile` | Expo / Native | iOS & Android Field Agent + Client App |
+| `Aegis-Sterling` | Orchestrator | Sovereign Governance, DAG Runner & Contract Sync |
+
+---
+
+## Contact
+
+- **Managing Director:** Arslan Malik Bashir Ahmad · `arslanmalikgoraha@gmail.com`
+- **Portal:** [whitecaves.com](https://whitecaves.com) · **WhatsApp:** `+971 50 511 0636`
+- **HQ:** Office D-72, El Shaye - 4 Building, Dubai, UAE
