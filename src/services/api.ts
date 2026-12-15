@@ -6,9 +6,9 @@ const API_BASE_URL_KEY = 'wc_api_base_url';
 const TOKEN_KEY = 'wc_auth_token';
 const USER_KEY = 'wc_auth_user';
 
-// Fallback to environment variable or local/production server
+// Fallback to environment variable, public tunnel API, or local dev server
 export const DEFAULT_API_URL =
-  process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5001/api';
+  process.env.EXPO_PUBLIC_API_URL?.trim() || 'https://api.whitecaves.ae/api';
 
 export interface UserSession {
   id: string;

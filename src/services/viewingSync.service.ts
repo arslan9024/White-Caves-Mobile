@@ -25,7 +25,7 @@ export interface LindaFollowUpResult {
 }
 
 const STORAGE_KEY_VIEWINGS = '@white_caves/dh2_offline_viewings_v1';
-const DEFAULT_API_BASE_URL = 'http://localhost:5000';
+const DEFAULT_API_BASE_URL = 'https://api.whitecaves.ae';
 const SYNC_TIMEOUT_MS = 5000;
 
 export function getApiBaseUrl(): string {
