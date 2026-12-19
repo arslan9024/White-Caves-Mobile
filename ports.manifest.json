@@ -4,7 +4,7 @@
   "ports": {
     "server": 5001,
     "apiPort": 5001,
-    "frontend": 5173,
+    "frontend": 3000,
     "crmPort": 3000,
     "web": 3001,
     "studio": 5555,
@@ -13,5 +13,5 @@
     "lindaUi": 4000,
     "mobile": 8081
   },
-  "timestamp": "2026-11-30T20:49:30.065Z"
+  "timestamp": "2026-12-20T01:24:00.000Z"
 }
