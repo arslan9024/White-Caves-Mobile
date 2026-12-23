@@ -19,9 +19,15 @@ interface FieldLead {
   tenantPhone?: string;
   phone?: string;
   community?: string;
+  dubaiAreaId?: string;
   propertyTitle?: string;
   status?: string;
   source?: string;
+}
+
+interface DubaiAreaOption {
+  id: string;
+  name: string;
 }
 
 export default function LeadsScreen() {
@@ -31,6 +37,8 @@ export default function LeadsScreen() {
   const [tenantName, setTenantName] = useState('');
   const [tenantPhone, setTenantPhone] = useState('');
   const [community, setCommunity] = useState('DAMAC Hills 2');
+  const [dubaiAreaId, setDubaiAreaId] = useState<string | undefined>(undefined);
+  const [dubaiAreas, setDubaiAreas] = useState<DubaiAreaOption[]>([]);
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
@@ -50,6 +58,18 @@ export default function LeadsScreen() {
 
   useEffect(() => {
     void fetchLeads();
+    void apiFetch<{ areas?: DubaiAreaOption[] }>('/dubai-areas')
+      .then((res) => {
+        if (Array.isArray(res?.areas)) {
+          setDubaiAreas(res.areas);
+          const dh2 = res.areas.find((a) => a.name.toLowerCase().includes('damac hills 2'));
+          if (dh2) {
+            setDubaiAreaId(dh2.id);
+            setCommunity(dh2.name);
+          }
+        }
+      })
+      .catch(() => undefined);
   }, []);
 
   const handleCaptureFieldLead = async () => {
@@ -67,6 +87,7 @@ export default function LeadsScreen() {
             tenantName: tenantName.trim(),
             tenantPhone: tenantPhone.trim(),
             community: community.trim() || 'DAMAC Hills 2',
+            dubaiAreaId,
             source: 'MOBILE_FIELD',
             status: 'NEW',
             notes: notes.trim() || 'On-site walk-in inquiry captured via Field Companion',
@@ -86,6 +107,7 @@ export default function LeadsScreen() {
         tenantName: tenantName.trim(),
         tenantPhone: tenantPhone.trim(),
         community: community.trim() || 'DAMAC Hills 2',
+        dubaiAreaId,
         source: 'MOBILE_FIELD',
         status: 'NEW',
       };
